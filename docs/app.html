@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Quanto mi devi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Geist;src:url(geist.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0c0d0e,#f0f1f2);--soft:light-dark(#4d5157,#b0b5bb);--card:light-dark(#fff,#1f2124);--line:light-dark(#c4c7cc,#3a3d42);--fl:light-dark(#73787f,#858b93);--or:#ff4f00;--field:light-dark(#fff,#0e0f10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h2{font-size:24px;font-weight:500;line-height:1.15}
+.w{max-width:1160px;margin:auto;padding-inline:max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:none;border-radius:4px;cursor:pointer}
+button,.btn{transition:transform .16s,background-color .16s}button:active,.btn:active{transform:scale(.98)}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:4px;color:inherit;text-decoration:none}button.go{background:var(--or);border-color:var(--or);color:#0c0d0e;font-weight:600}
+button.txt{border:0;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--fl);border-radius:4px;background:var(--field)}[aria-invalid=true]{border:2px solid light-dark(#b32d00,#ff8a57)}
+label{display:grid;gap:5px;font-size:15px;color:var(--ink);align-content:start}label>*{color:var(--ink);font-size:16px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.skip{position:absolute;left:16px;top:-80px;background:var(--ink);color:var(--bg);padding:12px 18px;z-index:9}.skip:focus{top:12px}html:has(dialog[open]){overflow:hidden}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.soft{color:var(--soft);font-size:15px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{padding-block:14px}header h1{font-size:20px;font-weight:600}
+.lang{display:flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}.lang button{border:0;border-radius:0;min-width:48px}
+.lang [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.read{padding-block:18px 26px}.read .big{overflow-wrap:anywhere;font-size:clamp(40px,11vw,104px);font-weight:500;letter-spacing:-.045em;line-height:1}
+.parts{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px}.parts b{font-weight:600}
+.todo{margin-top:14px;font-size:18px;font-weight:500}.tick{background:var(--or);color:#0c0d0e;padding:2px 8px;border-radius:3px;font-weight:600}
+#scale{overflow-x:clip;position:relative;margin-top:14px}
+#scale .ax{position:absolute;left:0;right:0;bottom:44px;height:26px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px calc(100%/60)) bottom/calc(100% - 1px) 10px no-repeat}
+#scale .n{position:absolute;bottom:20px;transform:translateX(-50%);font-size:13px}#scale .n:first-of-type{transform:none}
+#scale .z{position:absolute;bottom:0;font-size:13px;color:var(--soft);white-space:nowrap}
+#scale .pin{position:absolute;bottom:44px;width:44px;margin-left:-22px;padding:0;cursor:pointer}
+#scale .pin::before{content:"";position:absolute;left:20px;bottom:0;top:0;width:4px;background:var(--or)}
+#scale .pin span{position:absolute;bottom:100%;left:20px;font-size:13px;white-space:nowrap;background:var(--ink);color:var(--bg);padding:1px 6px;border-radius:2px}
+#scale .pin.r span{left:auto;right:20px}
+</style>
+<a class="skip" href="#main" data-i="skip">Vai alle fatture</a>
+<header class="w row sp"><h1>Quanto mi devi</h1><div class="row"><button class="txt" id="bset" data-i="settings">Impostazioni</button><div class="lang" role="group" aria-label="Lingua / Language"><button type="button" data-l="it" lang="it" aria-label="IT, italiano" aria-pressed="true">IT</button><button type="button" data-l="en" lang="en" aria-label="EN, English" aria-pressed="false">EN</button></div></div></header>
+<main><div class="w"><section class="read" aria-labelledby="rl"><p id="rl"></p><p class="big" id="big">–</p><div class="parts" id="parts"></div><p class="todo" id="todo"></p>
+<div id="scale" aria-hidden="true"></div></section>
+</div>
+
+<style>
+.panel{background:var(--card);padding-block:26px 60px;min-height:50vh}
+#q{max-width:240px}#f{width:auto}
+.how{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:n}.how li{counter-increment:n;display:flex;gap:10px;align-items:center}.how li::before{content:counter(n);flex:none;width:30px;height:30px;display:grid;place-items:center;background:var(--ink);color:var(--card);border-radius:4px;font-weight:600}@media(max-width:680px){.how{grid-template-columns:1fr;gap:8px}}.inv{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 220px;gap:6px 18px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.inv h3{font-size:18px;font-weight:600;overflow-wrap:anywhere}.inv .t{font-size:22px;font-weight:500}
+.inv .late{font-weight:600}.inv .act button{width:100%}@media(max-width:360px){#badd{padding:0 10px}}#drop{margin-top:14px;padding:12px 14px;border:1px dashed var(--soft);border-radius:4px;font-size:15px}#drop.on{border-color:var(--or);border-style:solid}#drop button{flex:none}.note{padding:10px 0;font-size:14px;color:var(--soft)}
+#list{margin-top:16px;border-bottom:1px solid var(--line)}
+@media(max-width:680px){header h1{font-size:18px}header.row,header .row{flex-wrap:nowrap;gap:6px}@media(max-width:350px){header .txt{padding:0;font-size:15px}header h1{font-size:16px}}.lang button{min-width:44px;padding:0 10px}.inv{grid-template-columns:minmax(0,1fr) auto}#tools input,#tools select{width:100%;max-width:none}.inv .act{grid-column:1/-1}.inv .act button{width:100%}#q{max-width:none}}
+</style>
+<div class="panel" id="main" tabindex="-1" style="outline:0"><div class="w">
+<div class="row sp"><h2 data-i="invoices">Fatture</h2><button class="go" id="badd" data-i="add">Aggiungi fattura</button></div>
+<ol class="how" id="how"><li data-i="h1">Carica la fattura</li><li data-i="h2">Guarda quanto ti deve</li><li data-i="h3">Manda il messaggio</li></ol>
+<div class="row" id="tools" style="margin-top:14px"><input id="q" type="search" data-p="search" aria-label="Cerca" placeholder="Cerca cliente o numero"><select id="f" aria-label="Filtro"><option value="open" data-i="fopen">Da incassare</option><option value="late" data-i="flate">Scadute</option><option value="paid" data-i="fpaid">Incassate</option></select><button class="txt" id="bcsv" data-i="csv">Esporta CSV</button></div>
+<div id="drop" class="row sp"><span data-i="xml">Trascina qui il file XML della fattura elettronica: i dati si compilano da soli. Il file resta sul tuo dispositivo.</span><button type="button" id="bxml" data-i="xmlb">Scegli XML</button><input id="ixml" type="file" accept=".xml,text/xml,application/xml" multiple hidden></div>
+<div id="sample" class="note row" hidden><span data-i="sample">Le fatture qui sotto sono esempi. Spariscono quando aggiungi la tua.</span></div>
+<div id="list"></div>
+<p class="note" id="where"></p>
+<p class="note" data-i="legal">Come calcoliamo: tasso MEF del semestre più 8 punti, su 365 giorni, più 40 € di costi di recupero per fattura (D.Lgs. 231/2002). Vale tra imprese e professionisti, non per i consumatori. Non è una consulenza legale.</p>
+</div></div></main>
+
+<style>
+dialog{width:min(760px,100vw);max-width:100vw;max-height:94dvh;margin:auto;border:0;border-radius:8px;padding:22px;background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#000a}dialog{transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}@starting-style{dialog[open]{opacity:0;transform:translateY(36px)}}.fe{color:light-dark(#b32d00,#ff8a57);font-size:15px;font-weight:600}.fe:empty{display:none}dialog details{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}summary{cursor:pointer;font-weight:600;padding:11px 0;min-height:44px}.ask{margin-top:14px;padding:14px;background:var(--bg);border-radius:4px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-block:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--soft)}td:last-child,th:last-child{text-align:right;padding-right:0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-block:12px}.steps button{padding:6px;line-height:1.2;font-size:14px;border-color:var(--fl);min-height:52px}.steps [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#msg{min-height:300px;font-size:15px;line-height:1.5}section.b{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.err{color:light-dark(#b32d00,#ff8a57);font-weight:600}.toast:empty{opacity:0;padding:0!important}.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;z-index:9;width:max-content;max-width:90vw}
+@media(max-width:600px){dialog{max-height:100dvh;height:100dvh;border-radius:0;padding:16px}.steps{grid-template-columns:1fr 1fr}table{font-size:13px}}
+</style>
+<dialog id="dform" aria-labelledby="ft"><form id="form" novalidate><div class="row sp"><h2 id="ft"></h2><button type="button" class="txt x" data-i="close">Chiudi</button></div>
+<div class="g"><label><span data-i="client">Cliente</span><input id="iclient" required maxlength="120" autocomplete="off" aria-describedby="e-iclient"><span class="fe" id="e-iclient"></span></label>
+<label><span data-i="num">Numero fattura</span><input id="inum" required maxlength="40" autocomplete="off" aria-describedby="e-inum"><span class="fe" id="e-inum"></span></label><label><span data-i="amount">Importo da incassare, in euro (IVA inclusa)</span><input id="iamount" inputmode="decimal" required autocomplete="off" aria-describedby="e-iamount"><span class="fe" id="e-iamount"></span></label>
+<label><span data-i="issued">Data fattura</span><input id="iissued" type="date" min="2020-01-01" required aria-describedby="e-iissued"><span class="fe" id="e-iissued"></span></label><label><span data-i="due">Scadenza</span><input id="idue" type="date" min="2020-01-01" required aria-describedby="e-idue"><span class="fe" id="e-idue"></span></label></div>
+<div class="row"><span data-i="terms">Oppure scade dopo</span><button type="button" data-t="30"><span data-i="t30">30 giorni</span></button><button type="button" data-t="60"><span data-i="t60">60 giorni</span></button><button type="button" data-t="90"><span data-i="t90">90 giorni</span></button></div>
+<details id="more"><summary data-i="more">Altri dati, se servono</summary><div class="g"><label><span data-i="email">Email del cliente</span><input id="iemail" type="email" maxlength="160" autocomplete="off"></label><label><span data-i="kind">Chi è il cliente</span><select id="ikind"><option value="b2b" data-i="b2b">Impresa, professionista o PA</option><option value="b2c" data-i="b2c">Consumatore</option></select></label><label><span data-i="rate">Tasso di mora pattuito, % (se c'è)</span><input id="irate" inputmode="decimal" autocomplete="off" aria-describedby="e-irate"><span class="fe" id="e-irate"></span></label></div></details><div class="row" style="margin-top:14px"><button class="go" data-i="savec">Salva e vedi il messaggio</button></div></form><div class="toast" role="status"></div></dialog>
+
+<dialog id="dinv" aria-labelledby="dt"><div class="row sp"><h2 id="dt"></h2><button type="button" class="txt x" data-i="close">Chiudi</button></div>
+<div id="dsum" style="margin-top:10px"></div>
+<section class="b" aria-labelledby="lh"><h3 id="lh" data-i="letter" style="font-size:20px">Scegli il messaggio</h3><div class="steps" id="steps"></div><p id="hint"></p>
+<div class="row" style="margin-block:10px"><label style="flex:1 1 150px"><span data-i="llang">Lingua del messaggio</span><select id="ll"><option value="it">Italiano</option><option value="en">English</option></select></label><label class="row" style="display:flex;flex:2 1 220px"><input id="li" type="checkbox" style="width:22px;min-height:22px"><span data-i="incl">Chiedi anche interessi e costi</span></label></div>
+<label><span data-i="subject">Oggetto</span><input id="subj"></label><label style="margin-top:10px"><span data-i="text">Messaggio (puoi modificarlo)</span><textarea id="msg"></textarea></label>
+<div class="row" style="margin-top:12px"><button type="button" class="go" id="bcopy" data-i="copy">Copia</button><a id="mail" class="btn" data-i="mail">Apri in email</a><a id="wa" class="btn" target="_blank" rel="noopener" data-i="wa">Apri in WhatsApp</a></div><div class="ask row sp"><span data-i="asked">L'hai mandato? Segnalo: ti diciamo quando scrivere di nuovo.</span><span class="row"><button type="button" id="bsent" data-i="sent">Sì, inviato</button><button type="button" id="bics" class="txt" data-i="ics">Metti in calendario</button></span></div><div id="log" class="note"></div></section>
+<details id="dcalc"><summary data-i="calc">Come si arriva a questa cifra</summary><div id="dtab"></div></details>
+<details><summary data-i="pay">Ha pagato solo una parte?</summary><div class="row" style="align-items:end;margin-block:12px"><label style="flex:1 1 130px"><span data-i="pamt">Importo ricevuto (€)</span><input id="pa" inputmode="decimal"></label><label style="flex:1 1 150px"><span data-i="pdate">Data</span><input id="pd" type="date"></label><button id="bpay" data-i="padd">Registra</button></div><p class="err" id="perr" role="alert"></p><div id="pays"></div><p class="soft" data-i="pnote">Gli acconti qui riducono il capitale. L'art. 1194 c.c. consente di imputarli prima agli interessi: se vuoi farlo, chiedi al tuo consulente.</p></details>
+<section class="b row"><button id="bpaid"></button><button id="bedit" data-i="edit">Modifica</button><button id="bdel" class="txt" data-i="del">Elimina</button></section><div class="toast" role="status"></div></dialog>
+
+<dialog id="dset" aria-labelledby="sth"><form id="sform"><div class="row sp"><h2 id="sth" data-i="settings">Impostazioni</h2><button type="button" class="txt x" data-i="close">Chiudi</button></div>
+<div class="g"><label><span data-i="me">Il tuo nome o ragione sociale</span><input id="sname" maxlength="120"></label><label><span data-i="vat">Partita IVA</span><input id="svat" maxlength="40"></label><label><span data-i="sibl">Coordinate per il bonifico, da stampare nei messaggi</span><input id="siban" maxlength="60"></label></div>
+<details><summary data-i="rates">Tassi MEF 2027</summary><p class="soft" data-i="ratesn">Finché il MEF non pubblica il nuovo tasso, l'app usa l'ultimo noto (2,40%) e segna il calcolo come provvisorio.</p>
+<div class="g"><label><span data-i="r1">1° semestre 2027, tasso di riferimento %</span><input id="sr1" inputmode="decimal"></label><label><span data-i="r2">2° semestre 2027, tasso di riferimento %</span><input id="sr2" inputmode="decimal"></label></div></details>
+<div class="row"><button class="go" data-i="save">Salva</button><button type="button" id="bback" data-i="backup">Copia backup</button></div>
+<details><summary data-i="dorestore">Ripristina</summary><label><span data-i="restore">Ripristina: incolla qui un backup</span><textarea id="srest" rows="3"></textarea></label><button type="button" id="brest" data-i="dorestore" style="margin-top:10px">Ripristina</button></details><p class="err" id="serr" role="alert"></p></form><div class="toast" role="status"></div></dialog>
+<div class="toast" role="status" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>{
+const EDITION='free',FREE_LIMIT=3,BUY_URL='index.html#pro';
+const EN={skip:'Skip to invoices',h1:'Load the invoice',h2:'See what they owe',h3:'Send the message',t30:'30 days',t60:'60 days',t90:'90 days',more:'More details, if needed',savec:'Save and see the message',wa:'Open in WhatsApp',asked:'Sent it? Mark it, and we tell you when to write again.',calc:'How we get to this figure',xml:'Drop the Italian e-invoice XML file here and the details fill themselves in. The file stays on your device.',xmlb:'Choose XML',ics:'Add to calendar',settings:'Settings',invoices:'Invoices',add:'Add invoice',search:'Search client or number',fopen:'To collect',flate:'Overdue',fpaid:'Collected',csv:'Export CSV',sample:'The invoices below are examples. They disappear when you add yours.',
+legal:'How we calculate: half-year reference rate plus 8 points, over 365 days, plus €40 recovery costs per invoice (Italian Legislative Decree 231/2002). It applies between businesses and professionals, not to consumers. This is not legal advice.',
+close:'Close',client:'Client',email:'Client email',num:'Invoice number',amount:'Amount to collect, in euros (VAT included)',issued:'Invoice date',due:'Due date',kind:'Who is the client',b2b:'Business, professional or public body',b2c:'Consumer',rate:'Agreed late interest, % (if any)',terms:'Or due after',save:'Save',letter:'Choose the message',llang:'Message language',incl:'Also claim interest and costs',subject:'Subject',text:'Message (you can edit it)',copy:'Copy',mail:'Open in email',sent:'Yes, sent',pay:'Did they pay only part?',pamt:'Amount received (€)',pdate:'Date',padd:'Record',pnote:'Part payments here reduce the principal. Art. 1194 of the Italian Civil Code lets you set them against interest first: ask your adviser if you want that.',edit:'Edit',del:'Delete',me:'Your name or company',vat:'VAT number',sibl:'Bank transfer details to print in messages',rates:'2027 reference rates',ratesn:'Until the ministry publishes the new rate, the app uses the last known one (2.40%) and marks the result as provisional.',r1:'First half 2027, reference rate %',r2:'Second half 2027, reference rate %',backup:'Copy backup',restore:'Restore: paste a backup here',dorestore:'Restore'};
+const IT={};document.querySelectorAll('[data-i]').forEach(e=>IT[e.dataset.i]=e.textContent);IT.search='Cerca cliente o numero';
+Object.assign(IT,{td0:'Oggi non devi scrivere a nessuno.',td1:'Oggi: 1 messaggio da mandare.',tdn:'Oggi: # messaggi da mandare.',xok:'Fatture importate:',xdup:'già presenti:',xbad:'non lette:',xdue:'Scadenza non indicata nel file: ho messo 30 giorni dalla data fattura, controlla.',icst:'Prossimo passo',owed:'Ti devono, a oggi',none:'Nessuna fattura scaduta',cap:'fatture scadute',int:'interessi di mora',flat:'costi di recupero',perday:'al giorno',days:'giorni',day:'giorno',late:'di ritardo',duein:'scade tra',duetoday:'scade oggi',open:'Apri',write:'Scrivi',empty:'Nessuna fattura qui.',newinv:'Nuova fattura',editinv:'Modifica fattura',e1:'Scrivi il nome del cliente.',e2:'Scrivi il numero della fattura.',e3:'Scrivi un importo, ad esempio 1.500,00.',e3p:'L’importo non può essere inferiore a quanto già incassato.',e4:'Scegli la data della fattura.',e5:'Scegli la scadenza.',e5b:'La scadenza non può venire prima della data fattura.',e6:'Scrivi un numero, ad esempio 8,5.',best:'consigliato',d0:'Un avviso gentile prima della scadenza.',d1:'Cortese: chiede solo quando arriverà il pagamento.',d2:'Più deciso: dà 7 giorni e, se vuoi, chiede interessi e costi.',d3:'L’avviso formale prima di rivolgersi a un legale. Mandalo via PEC o raccomandata A/R, così hai la prova della ricezione.',srch:'Cerca cliente o numero',filt:'Quali fatture mostrare',paid:'Segna come incassata',unpaid:'Riapri la fattura',s0:'Promemoria',s1:'Sollecito',s2:'Sollecito fermo',s3:'Messa in mora',copied:'Testo copiato',nocopy:'Copia non riuscita: seleziona il testo a mano',saved:'Salvato',deleted:'Fattura eliminata',undo:'Annulla',from:'Dal',to:'al',rate2:'Tasso',base:'Su',sum:'Interessi',prov:'Provvisorio: il tasso 2027 non è ancora inserito.',b2cn:'Cliente consumatore: qui non si applicano gli interessi del D.Lgs. 231/2002 né i 40 €.',wait:'Hai scritto da poco. Prossimo passo dal',done:'Hai già inviato la messa in mora: ora valuta un legale o il decreto ingiuntivo.',db:'Le tue fatture sono salvate nel tuo spazio privato.',local:'Le fatture restano solo in questo browser: fai un backup dalle Impostazioni.',loading:'Sto caricando le fatture salvate…',fail:'Salvataggio non riuscito: copia un backup dalle Impostazioni.',badpay:'Inserisci un importo positivo, non oltre il residuo, e una data tra fattura e oggi.',badback:'Questo testo non è un backup valido.',limit:'La versione gratuita gestisce 3 fatture aperte. Con Pro sono illimitate.',buy:'Passa a Pro',sentl:'inviato il',tot:'Totale oggi',badrate:'I tassi devono essere numeri, ad esempio 2,40.',rm:'Rimuovi',partial:'incassati'});
+Object.assign(EN,{td0:'No one to write to today.',td1:'Today: 1 message to send.',tdn:'Today: # messages to send.',xok:'Invoices imported:',xdup:'already there:',xbad:'not readable:',xdue:'The file gave no due date: I set 30 days from the invoice date, please check.',icst:'Next step',owed:'You are owed, as of today',none:'No overdue invoices',cap:'overdue invoices',int:'late interest',flat:'recovery costs',perday:'a day',days:'days',day:'day',late:'late',duein:'due in',duetoday:'due today',open:'Open',write:'Write',empty:'No invoices here.',newinv:'New invoice',editinv:'Edit invoice',e1:'Enter the client’s name.',e2:'Enter the invoice number.',e3:'Enter an amount, for example 1500.00.',e3p:'The amount cannot be lower than what you have already received.',e4:'Choose the invoice date.',e5:'Choose the due date.',e5b:'The due date cannot come before the invoice date.',e6:'Enter a number, for example 8.5.',best:'suggested',d0:'A friendly heads-up before the due date.',d1:'Polite: it only asks when payment will arrive.',d2:'Firmer: it gives 7 days and, if you want, claims interest and costs.',d3:'The formal warning before turning to a lawyer. Send it by certified email (PEC) or registered post so you can prove receipt.',srch:'Search client or number',filt:'Which invoices to show',paid:'Mark as collected',unpaid:'Reopen invoice',s0:'Friendly note',s1:'Reminder',s2:'Firm reminder',s3:'Formal notice',copied:'Text copied',nocopy:'Copy failed: select the text by hand',saved:'Saved',deleted:'Invoice deleted',undo:'Undo',from:'From',to:'to',rate2:'Rate',base:'On',sum:'Interest',prov:'Provisional: the 2027 rate has not been entered yet.',b2cn:'Consumer client: Decree 231/2002 interest and the €40 do not apply here.',wait:'You wrote recently. Next step from',done:'The formal notice has gone out: consider a lawyer or a payment order next.',db:'Your invoices are saved in your private space.',local:'Invoices stay in this browser only: take a backup from Settings.',loading:'Loading your saved invoices…',fail:'Saving failed: copy a backup from Settings.',badpay:'Enter a positive amount, no more than what is left, and a date between the invoice and today.',badback:'That text is not a valid backup.',limit:'The free version handles 3 open invoices. Pro is unlimited.',buy:'Go Pro',sentl:'sent on',tot:'Total today',badrate:'Rates must be numbers, for example 2.40.',rm:'Remove',partial:'collected'});
+const $=i=>document.getElementById(i);let L='it';const t=k=>(L==='en'?EN:IT)[k]??k;
+let inv={},set={},real=false,cur=null,lvl=1,store=null,ready=false;const dirty={};
+const T=today(),ago=n=>iso(dn(T)-n);
+const num=s=>{s=String(s).trim().replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d+)?$/.test(s)?+s:NaN};
+const samples=()=>({e1:{id:'e1',client:'Studio Aurora Srl',num:'41/2026',amount:3660,issued:ago(108),due:ago(78),kind:'b2b'},e2:{id:'e2',client:'Officine Belli',num:'52/2026',amount:1220,issued:ago(49),due:ago(19),kind:'b2b'},e3:{id:'e3',client:'Northway Ltd',num:'57/2026',amount:2400,issued:ago(35),due:ago(5),kind:'b2b'}});
+inv=samples();
+const extra=()=>{const o={};if(set.r1>=0&&set.r1!=null)o['2027-1']=set.r1;if(set.r2>=0&&set.r2!=null)o['2027-2']=set.r2;return o};
+const C=(v,on)=>calc(v,on||v.paidOn||T,extra());
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* storage: private db when available, else this browser */
+function persist(id){dirty[id]=1;flush()}
+let busy=false;
+async function flush(){if(!ready||busy)return;busy=true;try{let id;while((id=Object.keys(dirty)[0])){delete dirty[id];try{await store.put(id,id==='settings'?clone(set):inv[id]?clone(inv[id]):null)}catch(e){dirty[id]=1;throw e}}}catch(e){toast(t('fail'))}busy=false}
+const local={k:'qmd-v1',read(){try{return JSON.parse(localStorage.getItem(this.k))||{}}catch{return {}}},async load(){return this.read()},async put(id,o){const a=this.read();o?a[id]=o:delete a[id];localStorage.setItem(this.k,JSON.stringify(a))}};
+function adopt(all){const mine=real?inv:{};const mset=dirty.settings?set:null;const r={};for(const k in all)if(k!=='settings'&&all[k]&&all[k].due)r[k]=all[k];if(all.settings&&!mset)set=all.settings;
+ for(const k in dirty)if(k!=='settings'){if(mine[k])r[k]=mine[k];else delete r[k]}
+ if(Object.keys(r).length){inv=r;real=true}else if(!real)inv=samples()}
+async function boot(){let kind='local';store=local;
+ if(window.claude?.use){$('where').textContent=t('loading');try{const lim=new Promise(r=>setTimeout(r,12000,null));const got=await Promise.race([Promise.all([claude.use('db'),claude.use('user')]),lim]);
+  if(got&&got[0]&&got[1]){const id=await got[1].id();if(id){const db=got[0],p='data/users/'+id;store={async load(){const s=await db.collection(p).get(),o={};s.docs.forEach(d=>o[d.id]=d.data());return clone(o)},put:(k,o)=>o?db.doc(p+'/'+k).set(o):db.doc(p+'/'+k).delete()};kind='db'}}}catch(e){store=local;kind='local'}}
+ try{adopt(await store.load())}catch(e){if(kind==='db'){store=local;kind='local';adopt(await local.load())}}
+ ready=true;boot.kind=kind;if(set.lang&&set.lang!==L)lang(set.lang);else draw();flush()}
+
+function step(v){const c=C(v),s=v.log||[],d=c.days;if(d<=0)return{l:0};if(!s.length)return{l:d<30?1:2};const z=s[s.length-1];if(z.l>=3)return{l:3,done:1};const nx=iso(dn(z.date)+10);return T<nx?{l:Math.min(3,z.l+1),wait:nx}:{l:Math.min(3,z.l+1)}}
+const dl=d=>d>0?`<span class="late">${d} ${t(d===1?'day':'days')}</span> ${t('late')}`:d===0?t('duetoday'):`${t('duein')} ${-d} ${t(d===-1?'day':'days')}`;
+const todo=v=>{if(v.paidOn||C(v).days<=0)return 0;const s=step(v);return s.wait||s.done?0:1};
+let shown=null,raf;const still=matchMedia('(prefers-reduced-motion:reduce)');
+function count(to){cancelAnimationFrame(raf);const el=$('big'),from=shown;if(from===null||from===to||still.matches||document.hidden){shown=to;el.textContent=eur(to,L);return}const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/600),v=from+(to-from)*(1-(1-p)**3);shown=v;el.textContent=eur(r2(v),L);if(p<1)raf=requestAnimationFrame(f);else shown=to})(t0)}
+function draw(){
+ const all=Object.values(inv),op=all.filter(v=>!v.paidOn),late=op.map(v=>[v,C(v)]).filter(x=>x[1].days>0);
+ const S=k=>late.reduce((s,x)=>s+x[1][k],0),tot=S('total');
+ $('rl').textContent=late.length?t('owed'):t('none');count(tot);
+ $('parts').innerHTML=`<span><b>${eur(S('left'),L)}</b> ${t('cap')}</span><span><b>${eur(S('interest'),L)}</b> ${t('int')}</span><span><b>${eur(S('flat'),L)}</b> ${t('flat')}</span>`+(S('perDay')>0?`<span class="tick">+${eur(S('perDay'),L)} ${t('perday')}</span>`:'');
+ const nt=op.filter(todo).length;$('todo').textContent=!op.length?'':nt===0?t('td0'):nt===1?t('td1'):t('tdn').replace('#',nt);
+ const M=Math.max(90,Math.ceil(Math.max(0,...late.map(x=>x[1].days))/30)*30),W=$('scale').clientWidth||600,pos=d=>d/M*100;
+ let last=[];const pins=late.sort((a,b)=>a[1].days-b[1].days).slice(-24).map(([v,c])=>{const x=pos(c.days),px=x*W/100;let h=0;const r=px>W*.6;const w=8*Math.min(16,v.client.length)+14,a=r?px-w:px,b=r?px:px+w;while(h<3&&last.some(q=>q.h===h&&a<q.b&&b>q.a))h++;last.push({h,a,b});return `<div class="pin ${r?'r':''}" data-o="${esc(v.id)}" style="left:${x}%;height:${30+h*24}px;z-index:${4-h}"><span>${esc(v.client.slice(0,16))}</span></div>`}).join('');
+ const st=M<=120?30:M<=360?90:Math.ceil(M/4/30)*30;let ax='';for(let d=0;d<=M;d+=st)ax+=`<span class="n" style="left:${pos(d)}%${d===M?';transform:translateX(-100%)':''}">${d}</span>`;
+ $('scale').style.height=(100+(late.length?24*(1+Math.max(...last.map(q=>q.h))):-14))+'px';
+ $('scale').innerHTML='<div class="ax"></div>'+ax+`<span class="z" style="left:0">${t('days')} ${t('late')}</span>`+pins;
+ const q=$('q').value.toLowerCase(),f=$('f').value;
+ const ls=all.filter(v=>(f==='paid'?v.paidOn:!v.paidOn)&&(f!=='late'||C(v).days>0)&&(v.client+' '+v.num).toLowerCase().includes(q)).sort((a,b)=>todo(b)-todo(a)||(a.due<b.due?-1:1));
+ $('list').innerHTML=ls.map(v=>{const c=C(v),s=step(v);return `<article class="inv"><div><h3>${esc(v.client)}</h3><span class="soft">n. ${esc(v.num)} · ${fd(v.due,L)}</span></div><div>${v.paidOn?'':dl(c.days)}</div><div><span class="t">${eur(v.paidOn?v.amount:c.total,L)}</span>${!v.paidOn&&c.total>c.left?`<br><span class="soft">${eur(c.left,L)} + ${eur(c.interest+c.flat,L)}</span>`:''}</div><div class="act"><button ${todo(v)?'class="go"':''} data-o="${esc(v.id)}">${v.paidOn||s.wait||s.done?t('open'):t('write')+': '+t('s'+s.l).toLowerCase()}</button></div></article>`}).join('')||`<p class="note">${t('empty')}</p>`;
+ $('sample').hidden=real||!ready;$('how').hidden=real;$('tools').hidden=!real;$('where').textContent=ready?t(boot.kind==='db'?'db':'local'):t('loading');
+}
+function lang(l,save){L=l;document.documentElement.lang=l;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('q').placeholder=t('search');$('q').setAttribute('aria-label',t('srch'));$('f').setAttribute('aria-label',t('filt'));document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));if(save){set.lang=l;persist('settings')}draw();if($('dinv').open)show(cur)}
+let tt;function toast(m,act,fn){document.querySelectorAll('.toast').forEach(x=>x.textContent='');const e=document.querySelector('dialog[open] .toast')||$('toast');clearTimeout(tt);e.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.className='txt';b.style.color='inherit';b.onclick=()=>{fn();e.textContent=''};e.append(' ',b)}tt=setTimeout(()=>e.textContent='',act?10000:4000)}
+async function copy(s,m){try{await navigator.clipboard.writeText(s);toast(m)}catch{toast(t('nocopy'))}}
+
+/* letters */
+function letter(v,l,lg,claim){const on=T,c=C(v),e=n=>eur(n,lg),d=s=>fd(s,lg),b2b=v.kind!=='b2c'&&c.days>0,k=claim&&b2b;
+ const pay=set.iban?(lg==='it'?`\n\nCoordinate per il bonifico: ${set.iban}\nCausale: fattura n. ${v.num}`:`\n\nBank transfer details: ${set.iban}\nReference: invoice ${v.num}`):'';
+ const sig='\n\n'+[set.name||(lg==='it'?'Il tuo nome':'Your name'),set.vat&&(lg==='it'?'P. IVA ':'VAT no. ')+set.vat].filter(Boolean).join('\n');
+ const part=c.left<v.amount;
+ if(lg==='it'){
+  const amt=part?`il residuo di ${e(c.left)} (su ${e(v.amount)})`:e(c.left),ref=`fattura n. ${v.num} del ${d(v.issued)}`;
+  const claimT=`\n\nImporto dovuto al ${d(on)}:\n- capitale: ${e(c.left)}\n- interessi di mora ${v.rate?'pattuiti':'(D.Lgs. 231/2002)'}, ${c.days} giorni: ${e(c.interest)}\n- costi di recupero, art. 6 D.Lgs. 231/2002: ${e(c.flat)}\n- totale: ${e(c.total)}\n\nGli interessi continuano a maturare fino al saldo${c.perDay?`, oggi circa ${e(c.perDay)} al giorno`:''}.`;
+  return [
+   {s:`Promemoria: fattura n. ${v.num} in scadenza il ${d(v.due)}`,b:`Buongiorno,\n\nla ${ref}, per ${amt}, scade il ${d(v.due)}. Scrivo in anticipo così, se manca un documento o un dato per il pagamento, c'è il tempo di sistemarlo.${pay}\n\nGrazie e buon lavoro,`},
+   {s:`Fattura n. ${v.num}: pagamento non ancora ricevuto`,b:`Buongiorno,\n\nnon risulta ancora arrivato il pagamento della ${ref}, per ${amt}, scaduta il ${d(v.due)}. Se il bonifico è già partito, basta mandarmi la contabile e chiudo la pratica.\n\nAltrimenti, mi può indicare la data in cui sarà disposto?${k?claimT:''}${pay}\n\nGrazie,`},
+   {s:`Secondo sollecito: fattura n. ${v.num} scaduta da ${c.days} giorni`,b:`Buongiorno,\n\nla ${ref}, per ${amt}, è scaduta il ${d(v.due)} e resta non pagata da ${c.days} giorni. Chiedo il pagamento entro il ${d(iso(dn(T)+7))}.${k?claimT:''}\n\nSe c'è una contestazione sul lavoro o sulla fattura, chiedo di comunicarmela per iscritto entro la stessa data. Senza pagamento né risposta procederò con la formale messa in mora.${pay}\n\nCordiali saluti,`},
+   {s:`Costituzione in mora: fattura n. ${v.num} del ${d(v.issued)}`,b:`Spett.le ${v.client},\n\nla ${ref}, per ${amt}, è scaduta il ${d(v.due)} e a oggi non risulta pagata.\n\nCon la presente Vi costituisco formalmente in mora ai sensi dell'art. 1219 c.c. e Vi intimo di pagare ${k?e(c.total):e(c.left)} entro 15 giorni dal ricevimento.${k?claimT:''}\n\nLa presente vale anche a interrompere la prescrizione, ai sensi dell'art. 2943 c.c. In mancanza di pagamento entro il termine, mi riservo di agire in giudizio per il recupero del credito senza ulteriore avviso, con le relative spese a Vostro carico nei limiti di legge.${pay}\n\nDistinti saluti,`}
+  ].map(x=>({s:x.s,b:x.b+sig}))[l]}
+ const amt=part?`the balance of ${e(c.left)} (out of ${e(v.amount)})`:e(c.left),ref=`invoice ${v.num} of ${d(v.issued)}`;
+ const claimT=`\n\nAmount due on ${d(on)}:\n- principal: ${e(c.left)}\n- ${v.rate?'agreed late interest':'statutory late interest (Italian Legislative Decree 231/2002)'}, ${c.days} days: ${e(c.interest)}\n- recovery costs, art. 6 of the same decree: ${e(c.flat)}\n- total: ${e(c.total)}\n\nInterest keeps running until payment${c.perDay?`, currently about ${e(c.perDay)} a day`:''}.`;
+ return [
+  {s:`Invoice ${v.num} falls due on ${d(v.due)}`,b:`Hello,\n\n${ref}, for ${amt}, falls due on ${d(v.due)}. I am writing ahead of time so that, if you are missing a document or payment detail, we can sort it out.${pay}\n\nThank you,`},
+  {s:`Invoice ${v.num}: payment not yet received`,b:`Hello,\n\nI have not yet received payment of ${ref}, for ${amt}, which was due on ${d(v.due)}. If the transfer has already gone out, please send me the confirmation and I will close it.\n\nOtherwise, could you tell me the date it will be paid?${k?claimT:''}${pay}\n\nThank you,`},
+  {s:`Second reminder: invoice ${v.num} is ${c.days} days overdue`,b:`Hello,\n\n${ref}, for ${amt}, was due on ${d(v.due)} and has been unpaid for ${c.days} days. Please pay by ${d(iso(dn(T)+7))}.${k?claimT:''}\n\nIf you dispute the work or the invoice, please tell me in writing by the same date. Without payment or a reply I will send a formal notice of default.${pay}\n\nKind regards,`},
+  {s:`Formal notice of default: invoice ${v.num} of ${d(v.issued)}`,b:`Dear ${v.client},\n\n${ref}, for ${amt}, was due on ${d(v.due)} and remains unpaid today.\n\nThis letter is a formal notice of default under art. 1219 of the Italian Civil Code. You are required to pay ${k?e(c.total):e(c.left)} within 15 days of receiving it.${k?claimT:''}\n\nThis notice also interrupts the limitation period under art. 2943 of the Italian Civil Code. If payment does not arrive in time, I reserve the right to start court proceedings without further notice and to claim the related costs within the limits of the law.${pay}\n\nYours faithfully,`}
+ ].map(x=>({s:x.s,b:x.b+sig}))[l]}
+function write(){const v=inv[cur],m=letter(v,lvl,$('ll').value,$('li').checked);$('subj').value=m.s;$('msg').lang=$('subj').lang=$('ll').value;$('msg').value=m.b.replace(/\n\n([a-z])/,(a,c)=>$('ll').value==='en'?'\n\n'+c.toUpperCase():a);mailto()}
+function mailto(){const v=inv[cur];$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value);$('wa').hidden=lvl===3;$('mail').href='mailto:'+encodeURIComponent(v.email||'')+'?subject='+encodeURIComponent($('subj').value)+'&body='+encodeURIComponent($('msg').value.replace(/\n/g,'\r\n'))}
+function setl(l){const v=inv[cur],s=step(v),rec=s.wait||s.done?-1:s.l;lvl=l;$('steps').innerHTML=[0,1,2,3].map(i=>`<button type="button" data-s="${i}" aria-pressed="${i===l}">${t('s'+i)}${i===rec?`<br><small>${t('best')}</small>`:''}</button>`).join('');$('li').checked=l>=2;const b2b=v.kind!=='b2c';$('li').disabled=!b2b||C(v).days<=0||l===0;if($('li').disabled)$('li').checked=false;
+ $('hint').textContent=[t('d'+l),s.done?t('done'):s.wait?`${t('wait')} ${fd(s.wait,L)}.`:''].filter(Boolean).join(' ');write()}
+function show(id,fresh){cur=id;const v=inv[id],c=C(v);$('dt').textContent=`${v.client} · n. ${v.num}`;
+ $('dsum').innerHTML=`<p>${t('due')}: ${fd(v.due,L)}${v.paidOn?'':' · '+dl(c.days)}</p><p style="font-size:34px;font-weight:500;line-height:1.3">${eur(c.total,L)}</p>`+(v.kind==='b2c'?`<p class="soft">${t('b2cn')}</p>`:'');$('dcalc').hidden=!c.rows.length;$('dtab').innerHTML=(c.rows.length?`<table style="margin-top:10px"><thead><tr><th>${t('from')} – ${t('to')}</th><th>${t('days')}</th><th>${t('rate2')}</th><th>${t('base')}</th><th>${t('sum')}</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td>${fd(r.from,L)} – ${fd(r.to,L)}</td><td>${r.days}</td><td>${r.rate.toLocaleString(loc(L),{minimumFractionDigits:2})}%${r.known?'':'*'}</td><td>${eur(r.base,L)}</td><td>${eur(r.sum,L)}</td></tr>`).join('')}</tbody></table><p class="soft" style="margin-top:6px">+ ${eur(c.flat,L)} ${t('flat')}${c.provisional?'. * '+t('prov'):''}</p>`:'');
+ if(fresh){$('ll').value=L;$('pd').value=T;$('pa').value='';$('perr').textContent=''}
+ setl(fresh?step(v).l:lvl);
+ $('log').textContent=(v.log||[]).map(x=>`${t('s'+x.l)}, ${t('sentl')} ${fd(x.date,L)}`).join(' · ');
+ $('pays').innerHTML=(v.payments||[]).map((p,i)=>`<p class="row sp"><span>${fd(p.date,L)}: ${eur(p.amount,L)}</span><button class="txt" data-rp="${i}">${t('rm')}</button></p>`).join('');
+ $('bpaid').textContent=t(v.paidOn?'unpaid':'paid');if(!$('dinv').open)$('dinv').showModal()}
+function form(id){const v=id?inv[id]:{};form.id=id;$('ft').textContent=t(id?'editinv':'newinv');$('iclient').value=v.client||'';$('iemail').value=v.email||'';$('inum').value=v.num||'';$('iamount').value=v.amount?String(v.amount).replace('.',L==='it'?',':'.'):'';$('iissued').value=v.issued||T;$('idue').value=v.due||iso(dn(T)+30);$('ikind').value=v.kind||'b2b';$('irate').value=v.rate||'';$('more').open=!!(v.rate||v.kind==='b2c');document.querySelectorAll('.fe').forEach(e=>e.textContent='');document.querySelectorAll('#form [aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));$('dform').showModal()}
+const opn=()=>Object.values(inv).filter(v=>!v.paidOn).length;
+$('badd').onclick=()=>{if(EDITION==='free'&&real&&opn()>=FREE_LIMIT)return BUY_URL?toast(t('limit'),t('buy'),()=>location.href=BUY_URL):toast(t('limit'));form()};
+$('form').onsubmit=e=>{e.preventDefault();const a=num($('iamount').value),rt=$('irate').value.trim(),rn=rt?num(rt):0,is=$('iissued').value,du=$('idue').value,old=form.id?inv[form.id]:null,paid=(old?.payments||[]).reduce((s,p)=>s+p.amount,0);
+ const E={iclient:!$('iclient').value.trim()&&'e1',inum:!$('inum').value.trim()&&'e2',iamount:!(a>0)?'e3':a<paid&&'e3p',iissued:!is&&'e4',idue:!du?'e5':du<is&&'e5b',irate:isNaN(rn)&&'e6'};let first;for(const k in E){$('e-'+k).textContent=E[k]?t(E[k]):'';if(E[k]){$(k).setAttribute('aria-invalid','true');first=first||$(k)}else $(k).removeAttribute('aria-invalid')}
+ if(first){if(first.id==='irate')$('more').open=true;first.focus();return}
+ if(!real){if(form.id){delete inv[form.id]}inv={};real=true}
+ const id=form.id&&!/^e[123]$/.test(form.id)?form.id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ inv[id]=Object.assign({},old,{id,client:$('iclient').value.trim(),email:$('iemail').value.trim(),num:$('inum').value.trim(),amount:r2(a),issued:is,due:du,kind:$('ikind').value,rate:rn||0});
+ $('dform').close();persist(id);draw();show(id,1)};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if($('iissued').value)$('idue').value=iso(dn($('iissued').value)+ +b.dataset.t)});
+document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>lang(b.dataset.l,1));
+document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o)show(o.dataset.o,1);const s=e.target.closest('[data-s]');if(s)setl(+s.dataset.s);const p=e.target.closest('[data-rp]');if(p){inv[cur].payments.splice(+p.dataset.rp,1);keep()}});
+function keep(){if(real)persist(cur);draw();show(cur)}
+$('q').oninput=$('f').onchange=draw;$('ll').onchange=$('li').onchange=write;$('msg').oninput=$('subj').oninput=mailto;
+$('bcopy').onclick=()=>copy($('subj').value+'\n\n'+$('msg').value,t('copied'));
+$('bsent').onclick=()=>{const v=inv[cur];(v.log=v.log||[]).push({l:lvl,date:T});keep();toast(t('saved'))};
+async function save(name,type,s){if(window.claude?.use){try{const d=await claude.use('downloads');if(d){await d.save({filename:name,data:s});return}}catch{return}copy(s,t('copied'));return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type}));a.download=name;a.click()}
+$('bics').onclick=()=>{const v=inv[cur],s=step(v),d=s.wait||(C(v).days<0?iso(dn(v.due)+1):iso(dn(T)+7)),q=x=>String(x).replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,' ');
+ save('promemoria.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Quanto mi devi//IT','BEGIN:VEVENT','UID:'+v.id+'-'+d+'@quantomidevi','DTSTAMP:'+T.replace(/-/g,'')+'T080000Z','DTSTART;VALUE=DATE:'+d.replace(/-/g,''),'DTEND;VALUE=DATE:'+iso(dn(d)+1).replace(/-/g,''),'SUMMARY:'+q(t('icst')+': '+v.client+', n. '+v.num),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(v.client),'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'))};
+/* FatturaPA XML import, read entirely in the page */
+function parseXml(txt){const doc=new DOMParser().parseFromString(txt,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw 0;
+ const all=(n,k)=>[...n.getElementsByTagNameNS('*',k)],one=(n,...ks)=>{for(const k of ks){n=n&&all(n,k)[0]}return n?n.textContent.trim():''},H=all(doc,'FatturaElettronicaHeader')[0],cc=H&&all(H,'CessionarioCommittente')[0];if(!cc)throw 0;
+ const who=(one(cc,'Denominazione')||[one(cc,'Nome'),one(cc,'Cognome')].filter(Boolean).join(' ')).slice(0,120),ok=/^\d{4}-\d\d-\d\d$/,res=[];
+ for(const b of all(doc,'FatturaElettronicaBody')){const g=all(b,'DatiGeneraliDocumento')[0];if(['TD04','TD08'].includes(one(g,'TipoDocumento')))continue;
+  const issued=one(g,'Data').slice(0,10),n=one(g,'Numero').slice(0,40),ps=all(b,'DettaglioPagamento'),tot=+one(g,'ImportoTotaleDocumento');if(!ok.test(issued)||!who||!n)throw 0;
+  (ps.length?ps:[null]).forEach((p,i)=>{const amount=r2(+(p&&one(p,'ImportoPagamento'))||tot),x=p?one(p,'DataScadenzaPagamento').slice(0,10):'',good=ok.test(x)&&x>=issued;if(!(amount>0))throw 0;
+   res.push({client:who,email:'',num:n+(ps.length>1?` (${i+1}/${ps.length})`:''),amount,issued,due:good?x:iso(dn(issued)+30),guess:!good,kind:one(cc,'IdFiscaleIVA','IdCodice')?'b2b':'b2c',rate:0,...(i?{noflat:true}:{})})})}
+ return res}
+async function importXml(files){let ok=0,dup=0,bad=0,guess=false,lim=false;for(const f of files){let l;try{l=parseXml(new TextDecoder().decode(await f.arrayBuffer()))}catch{bad++;continue}
+  for(const v of l){if(real&&Object.values(inv).some(o=>o.num===v.num&&o.issued===v.issued&&o.client===v.client)){dup++;continue}
+   if(EDITION==='free'&&real&&opn()>=FREE_LIMIT){lim=true;break}
+   if(!real){inv={};real=true}guess=guess||v.guess;delete v.guess;v.id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);inv[v.id]=v;persist(v.id);ok++}}
+ draw();toast([ok?t('xok')+' '+ok+'.':'',dup?t('xdup')+' '+dup+'.':'',bad?t('xbad')+' '+bad+'.':'',guess?t('xdue'):'',lim?t('limit'):''].filter(Boolean).join(' '),t('close'),()=>{})}
+$('bxml').onclick=()=>$('ixml').click();$('ixml').onchange=async e=>{await importXml([...e.target.files]);e.target.value=''};
+for(const k of ['dragover','dragleave','drop'])document.addEventListener(k,e=>{if(!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();$('drop').classList.toggle('on',k==='dragover');if(k==='drop')importXml([...e.dataTransfer.files])});
+$('bpay').onclick=()=>{const v=inv[cur],a=num($('pa').value),d=$('pd').value;if(!(a>0)||!d||d>T||d<v.issued||a>C(v,T).left+.001){$('perr').textContent=t('badpay');return}$('perr').textContent='';(v.payments=v.payments||[]).push({date:d,amount:r2(a)});if(C(v,T).left<=0)v.paidOn=d;$('pa').value='';keep()};
+$('bpaid').onclick=()=>{const v=inv[cur];if(v.paidOn)delete v.paidOn;else v.paidOn=T;keep();toast(t('saved'))};
+$('bedit').onclick=()=>{$('dinv').close();form(cur)};
+$('bdel').onclick=()=>{const v=inv[cur],id=cur;$('dinv').close();delete inv[id];if(real)persist(id);draw();toast(t('deleted'),t('undo'),()=>{inv[id]=v;if(real)persist(id);draw()})};
+$('bset').onclick=()=>{$('sname').value=set.name||'';$('svat').value=set.vat||'';$('siban').value=set.iban||'';$('sr1').value=set.r1??'';$('sr2').value=set.r2??'';$('serr').textContent='';$('dset').showModal()};
+$('sform').onsubmit=e=>{e.preventDefault();const g=i=>$(i).value.trim()===''?null:num($(i).value),a=g('sr1'),b=g('sr2');if(Number.isNaN(a)||Number.isNaN(b)){$('serr').textContent=t('badrate');return}Object.assign(set,{name:$('sname').value.trim(),vat:$('svat').value.trim(),iban:$('siban').value.trim(),r1:a,r2:b});persist('settings');$('dset').close();draw();toast(t('saved'))};
+$('bback').onclick=()=>copy(JSON.stringify({settings:set,invoices:real?inv:{}}),t('copied'));
+$('brest').onclick=()=>{try{const o=JSON.parse($('srest').value),ok=/^\d{4}-\d\d-\d\d$/;const l=Object.values(o.invoices);if(!l.every(v=>/^[\w-]+$/.test(v.id)&&v.id!=='settings'&&v.amount>0&&ok.test(v.due)&&ok.test(v.issued)&&typeof v.client==='string'))throw 0;if(!real&&l.length){inv={};real=true}l.forEach(v=>{inv[v.id]=v;persist(v.id)});if(o.settings){set=o.settings;persist('settings')}$('srest').value='';$('dset').close();draw();toast(t('saved'))}catch{$('serr').textContent=t('badback')}};
+$('bcsv').onclick=async()=>{const q=s=>'"'+String(s).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"',n=x=>L==='it'?String(r2(x)).replace('.',','):r2(x);const s='\ufeff'+[[t('client'),t('num'),t('issued'),t('due'),t('amount'),t('days'),t('int'),t('flat'),t('tot')].map(q).join(';'),...Object.values(inv).map(v=>{const c=C(v);return [q(v.client),q(v.num),v.issued,v.due,n(v.amount),Math.max(0,c.days),n(c.interest),n(c.flat),n(v.paidOn?0:c.total)].join(';')})].join('\r\n');
+ save('fatture.csv','text/csv',s)};
+const ro=new ResizeObserver(()=>draw());ro.observe($('scale'));
+/* keep an unsaved form through a page update */
+const IDS=['iclient','iemail','inum','iamount','iissued','idue','ikind','irate'];
+window.claude?.hot?.snapshot?.(()=>({L,f:$('dform').open?{id:form.id,v:IDS.map(i=>$(i).value)}:null}));
+/* invoice typed in the calculator on the sales page */
+function handoff(){try{const h=JSON.parse(sessionStorage.getItem('qmd-draft'));sessionStorage.removeItem('qmd-draft');if(h&&h.amount>0&&/^\d{4}-\d\d-\d\d$/.test(h.due)){if(h.lang==='en'&&L!=='en')lang('en',1);form();$('iamount').value=String(h.amount).replace('.',L==='it'?',':'.');$('idue').value=h.due;$('iissued').value=iso(dn(h.due)-30)}}catch{}}
+const start=d=>{if(d?.L)lang(d.L);else draw();boot().then(()=>{if(d?.f&&(!d.f.id||inv[d.f.id])){form(d.f.id);IDS.forEach((i,n)=>$(i).value=d.f.v[n])}else handoff()})};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>
