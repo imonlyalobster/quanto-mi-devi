@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Monitor di Quanto mi devi</title><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Geist;src:url(geist.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0c0d0e,#f0f1f2);--soft:light-dark(#4d5157,#b0b5bb);--card:light-dark(#fff,#1f2124);--line:light-dark(#d3d6da,#3a3d42);--fl:light-dark(#73787f,#858b93);--or:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:18px;font-weight:600}h2{font-size:20px;font-weight:600}.w{max-width:1200px;margin:auto;padding-inline:max(3vw,16px)}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:4px;border:1px solid var(--fl);background:var(--card);padding:0 14px}button{cursor:pointer}button.go{background:var(--or);border-color:var(--or);color:#0c0d0e;font-weight:600}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.soft{color:var(--soft);font-size:15px}[hidden]{display:none!important}
+.card{background:var(--card);border-radius:8px;padding:22px}.err{color:light-dark(#b32d00,#ff8a57);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script src="prefs.js"></script></head><body>
+<header class="w row sp" style="padding-block:14px"><h1>Quanto mi devi, monitor</h1><div class="row" style="gap:6px"><button type="button" class="ic" id="pdev"></button><button type="button" class="ic" id="pthm"></button><button type="button" id="out" hidden>Esci</button></div></header>
+<main class="w" style="padding-bottom:60px">
+<section id="gate" class="card" style="max-width:520px;margin-top:6vh"><h2>Accesso riservato</h2><p id="gmsg" style="margin-block:12px 18px"></p><div class="row"><button type="button" class="go" id="in" hidden>Continua con Google</button><button type="button" id="demo">Guarda con dati di esempio</button></div><p class="err" id="gerr" role="alert" style="margin-top:12px"></p></section>
+<style>
+#k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-block:14px}#k .card p:first-child{font-size:15px}#k b{display:block;font-size:clamp(34px,4.4vw,52px);font-weight:500;letter-spacing:-.04em;line-height:1.15}
+.g2{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:860px){#k{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}@media(max-width:600px){.card{padding:16px}}
+#ch{position:relative;height:210px;margin-top:18px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--fl)}#ch button{flex:1;height:100%;min-height:0;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;border-radius:0}#ch i{display:block;width:100%;max-width:24px;background:var(--or);border-radius:4px 4px 0 0;min-height:0}#ch button:hover i,#ch button:focus-visible i{background:var(--ink)}#ch button:focus-visible{outline-offset:-3px}
+#ch .mx{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-size:13px;color:var(--soft);pointer-events:none}
+#fn>div{margin-top:18px}.fn .t{height:14px;background:var(--bg);border-radius:0 4px 4px 0;margin-top:5px}.fn .t i{display:block;height:100%;background:var(--or);border-radius:0 4px 4px 0;min-width:2px}
+.scroll{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--soft)}td .soft{display:block}.r{text-align:right}
+.tag{border:1px solid var(--fl);border-radius:4px;padding:2px 8px;font-size:14px}.tag.s{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#feed{list-style:none;padding:0;margin:12px 0 0;max-height:430px;overflow:auto}#feed li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px}#feed time{color:var(--soft);white-space:nowrap}
+</style>
+<section id="dash" hidden>
+<div class="row sp"><p id="note" class="soft" role="status"></p><div class="row"><label class="row">Periodo <select id="per"><option value="7">7 giorni</option><option value="30" selected>30 giorni</option><option value="90">90 giorni</option></select></label><button type="button" id="ref">Aggiorna</button></div></div>
+<div id="k"></div>
+<div class="g2"><div class="card"><div class="row sp"><h2>Persone attive ogni giorno</h2><span class="soft" id="tip" role="status"></span></div><div id="ch"></div><div class="row sp soft" style="margin-top:6px"><span id="d0"></span><span id="d1"></span></div><details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;padding-top:10px">Vedi come tabella</summary><div class="scroll" tabindex="0" role="region" aria-label="Persone attive per giorno"><table id="ctab"></table></div></details></div>
+<div class="card fn"><h2>Dove si fermano</h2><p class="soft">Nuovi registrati nel periodo</p><div id="fn" style="margin:0"></div></div></div>
+<div class="g2"><div class="card"><div class="row sp"><h2>Utenti</h2><input id="q" type="search" aria-label="Cerca un utente" placeholder="Cerca nome o email"></div><div class="scroll" tabindex="0" role="region" aria-label="Elenco utenti"><table><thead><tr><th scope="col">Persona</th><th scope="col">Stato</th><th scope="col">Registrato</th><th scope="col">Ultimo accesso</th><th scope="col" class="r">Azioni</th></tr></thead><tbody id="us"></tbody></table></div></div>
+<div class="card"><h2>Ultime azioni</h2><ul id="feed" tabindex="0" aria-label="Ultime azioni"></ul></div></div>
+</section></main>
+<script src="config.js"></script><script>{
+const $=i=>document.getElementById(i),CFG=window.QMD_CONFIG||{},esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NAME={signup:'Si è registrato',login:'È entrato',add_manual:'Ha aggiunto una fattura',add_xml:'Ha caricato un XML',copy:'Ha copiato il messaggio',email:'Ha aperto l’email',whatsapp:'Ha aperto WhatsApp',sent:'Ha segnato come inviato',paid:'Ha incassato',limit:'Ha raggiunto il limite gratuito'};
+const STEP=[['Registrati',()=>true],['Hanno aggiunto una fattura',s=>s.has('add_manual')||s.has('add_xml')],['Hanno aperto o copiato il messaggio',s=>s.has('copy')||s.has('email')||s.has('whatsapp')||s.has('sent')],['Hanno segnato l’invio',s=>s.has('sent')],['Hanno incassato',s=>s.has('paid')]];
+const D=864e5,day=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()},fd=t=>new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'}),ft=t=>new Date(t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),n=x=>x.toLocaleString('it-IT');
+let cloud,data={users:[],events:[]},mode='';
+function sample(days){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,N=['Giulia','Marco','Sara','Luca','Elena','Paolo','Chiara','Davide','Marta','Andrea','Irene','Stefano'],users=[],events=[],now=Date.now();
+ for(let i=0;i<34;i++){const c=now-Math.pow(r(),1.4)*60*D-36e5,u='u'+i,nm=N[i%12]+' '+'ABCDEFGLMPRS'[(i*5)%12]+'.';let last=c,g=1;const ev=(t,at)=>{if(at<now){events.push({uid:u,type:t,at});last=Math.max(last,at)}};ev('signup',c);
+  const go=r();if(go>.18){ev(r()>.4?'add_xml':'add_manual',c+3e5);if(go>.35){ev(r()>.5?'whatsapp':'email',c+6e5);if(go>.48){ev('sent',c+7e5);if(go>.75)ev('paid',c+(3+r()*12)*D)}}if(go>.8)ev('limit',c+2*D)}
+  for(let k=1;k<9;k++)if(r()<.34){ev('login',c+k*3*D);if(c+k*3*D<now)g++;if(r()>.5)ev('sent',c+k*3*D+9e5)}
+  users.push({uid:u,name:nm,email:nm.split(' ')[0].toLowerCase()+i+'@esempio.it',lang:i%9?'it':'en',logins:g,createdAt:c,lastLogin:last})}
+ const lim=now-days*D;return{users:users.sort((a,b)=>b.createdAt-a.createdAt),events:events.filter(e=>e.at>=lim).sort((a,b)=>b.at-a.at)}}
+function draw(){const days=+$('per').value,since=Date.now()-days*D,{users,events}=data,by={};events.forEach(e=>(by[e.uid]=by[e.uid]||[]).push(e));const nw=users.filter(u=>u.createdAt>=since),cnt=t=>events.filter(e=>e.type===t).length,act=Object.keys(by).length;
+ $('k').innerHTML=[['Utenti registrati',users.length,`+${n(nw.length)} nel periodo`],['Persone attive',act,users.length?Math.round(act/users.length*100)+'% dei registrati':''],['Messaggi segnati come inviati',cnt('sent'),''],['Fatture incassate',cnt('paid'),'']].map(x=>`<div class="card"><p>${x[0]}</p><b>${n(x[1])}</b><p class="soft">${x[2]||'nel periodo'}</p></div>`).join('');
+ const t0=day(Date.now()),ds=Array.from({length:days},(_,i)=>{const d=new Date(t0);d.setDate(d.getDate()-(days-1-i));return d.getTime()}),set={};events.forEach(e=>(set[day(e.at)]=set[day(e.at)]||new Set()).add(e.uid));const v=ds.map(d=>set[d]?set[d].size:0),mx=Math.max(4,...v);
+ $('ch').style.gap=days>40?'1px':'2px';$('ch').innerHTML=`<span class="mx" style="bottom:100%">${mx}</span>`+ds.map((d,i)=>`<button type="button" tabindex="${i===days-1?0:-1}" data-i="${i}" aria-label="${fd(d)}: ${v[i]} persone"><i style="height:${v[i]/mx*100}%"></i></button>`).join('');
+ const show=i=>$('tip').textContent=`${fd(ds[i])}: ${v[i]} ${v[i]===1?'persona':'persone'}`;$('ch').onmouseover=$('ch').onfocusin=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};$('ch').onkeydown=e=>{const b=e.target.closest('button'),s=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,m=s&&$('ch').querySelector(`[data-i="${+b.dataset.i+s}"]`);if(m){b.tabIndex=-1;m.tabIndex=0;m.focus()}};$('tip').textContent='';$('d0').textContent=fd(ds[0]);$('d1').textContent='oggi';
+ $('ctab').innerHTML='<thead><tr><th scope="col">Giorno</th><th scope="col">Persone attive</th></tr></thead><tbody>'+ds.map((d,i)=>`<tr><td>${fd(d)}</td><td>${v[i]}</td></tr>`).reverse().join('')+'</tbody>';
+ const T=nw.map(u=>new Set((by[u.uid]||[]).map(e=>e.type))),base=T.length;$('fn').innerHTML=base?STEP.map(([l,f])=>{const c=T.filter(f).length;return `<div><div class="row sp" style="flex-wrap:nowrap"><span>${l}</span><b style="font-weight:600;white-space:nowrap">${c} (${Math.round(c/base*100)}%)</b></div><div class="t" aria-hidden="true"><i style="width:${c/base*100}%"></i></div></div>`}).join(''):'<p class="soft" style="margin-top:14px">Nessun nuovo registrato nel periodo.</p>';
+ users_();const nm=Object.fromEntries(users.map(u=>[u.uid,u.name||u.email]));$('feed').innerHTML=events.slice(0,60).map(e=>`<li><span><b style="font-weight:600">${esc(nm[e.uid]||'Account eliminato')}</b><br>${NAME[e.type]||''}</span><time>${ft(e.at)}</time></li>`).join('')||'<li>Ancora nessuna azione.</li>';
+ $('note').textContent=(mode==='demo'?'Dati di esempio, persone inventate.':'Aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}))+(data.capped?' Elenco parziale: superato il limite di lettura.':'')}
+function users_(){const q=$('q').value.toLowerCase(),by={};data.events.forEach(e=>(by[e.uid]=by[e.uid]||[]).push(e.type));
+ $('us').innerHTML=data.users.filter(u=>(u.name+' '+u.email).toLowerCase().includes(q)).slice(0,100).map(u=>{const t=by[u.uid]||[],s=t.includes('paid')?['Ha incassato',1]:t.includes('sent')?['Ha scritto',1]:t.some(x=>x.startsWith('add'))?['Fattura aggiunta',0]:t.length?['Solo entrato',0]:['Fermo nel periodo',0];return `<tr><td>${esc(u.name)}<span class="soft">${esc(u.email)}</span></td><td><span class="tag ${s[1]?'s':''}">${s[0]}</span></td><td>${fd(u.createdAt)}</td><td>${fd(u.lastLogin)}</td><td class="r">${t.length}</td></tr>`}).join('')||'<tr><td colspan="5">Nessun utente trovato.</td></tr>'}
+async function load(){if(mode==='demo')data=sample(+$('per').value);else data=await cloud.overview(+$('per').value);$('gate').hidden=true;$('dash').hidden=false;draw()}
+const fail=e=>{$('dash').hidden=true;$('gate').hidden=false;$('gerr').textContent=/permission/i.test(e.code||e.message)?'Questo account non può vedere il monitor.':/popup-closed|cancelled/.test(e.code||'')?'':'Collegamento non riuscito. Riprova.'};
+$('per').onchange=$('ref').onclick=()=>load().catch(fail);$('q').oninput=users_;$('demo').onclick=()=>{mode='demo';$('out').hidden=false;load()};
+$('in').onclick=async()=>{$('gerr').textContent='';try{await cloud.signIn('it');mode='live';await load();$('out').hidden=false}catch(e){fail(e)}};
+$('out').onclick=async()=>{if(mode==='live')await cloud.leave();location.reload()};
+$('gmsg').textContent=CFG.firebase?'Entra con l’account Google del titolare per vedere utenti e azioni.':'Il login Google non è ancora collegato. Per ora puoi guardare la dashboard con dati di esempio.';
+if(CFG.firebase)import('./cloud.js').then(m=>{cloud=m;$('in').hidden=false;m.start(CFG,u=>{if(u&&!mode){mode='live';$('out').hidden=false;load().catch(fail)}})}).catch(fail);
+}</script></body></html>
